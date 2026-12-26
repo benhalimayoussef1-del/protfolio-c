@@ -1,0 +1,246 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Invoice Manager C</title>
+<style>html,body{background:#080a10}
+*{box-sizing:border-box}body{--ink:#182539;--card:white;--bg:#f2f5f9;--line:#dce3ed;--sub:#526279;--accent:#087261;margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui}body.dark{--bg:#101722;--ink:#edf3ff;--sub:#b7c6dc;--line:#334259;--card:#192333}
+header,nav,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{background:var(--card);padding:16px 5%;border-bottom:1px solid var(--line)}header strong{font-size:19px;margin-right:auto}b.logo,button.primary,.active{background:var(--accent);color:white;border-color:transparent}b.logo{padding:8px 11px;border-radius:11px;font:700 18px monospace}
+main,details{width:min(1150px,93%);margin:32px auto}h1{font-size:clamp(26px,4vw,40px);letter-spacing:-1.4px;margin:4px 0 18px;line-height:1.2}h2{margin:0 0 15px;font-size:19px}small,label,summary{font-weight:600;color:var(--sub)}small{letter-spacing:1.5px;font-size:11px;text-transform:uppercase}
+article,aside,section,details{padding:22px;background:var(--card);border:1px solid var(--line);border-radius:18px;min-width:0}button,select,input,textarea{color:inherit;background:var(--card);font:inherit;padding:10px 13px;border:1px solid var(--line);border-radius:10px;max-width:100%}button,summary,select{cursor:pointer}button{font-size:14px;font-weight:600}button:hover{border-color:var(--accent);filter:brightness(.94)}input,textarea{display:block;width:100%;margin:6px 0 14px}textarea,code{font:16px/1.6 monospace}textarea{resize:vertical;background:var(--bg)}pre,.scroll{overflow:auto}pre{font-size:14px}.layout,.split,.stats{display:grid;gap:18px;align-items:start}.layout{grid-template-columns:240px minmax(0,1fr)}.split{grid-template-columns: minmax(240px, .58fr) minmax(0,1.42fr)}.stats{grid-template-columns:repeat(3,1fr);margin-bottom:18px}.stats strong{display:block;font-size:23px;overflow-wrap:anywhere}aside{padding:12px;max-height:75vh;overflow:auto}aside button{display:block;text-align:left;border:none;width:100%;margin:2px 0}aside small{display:block;margin:14px 10px}
+.cell{display:inline-block;padding:9px;min-width:40px;margin:3px;text-align:center;border-radius:8px;background:var(--bg);font:bold 15px monospace;animation:pop .25s}.hot{background:#a6efd8;color:#123d37}@keyframes pop{from{transform:translateY(5px);opacity:.4}}.bars{height:190px;display:flex;align-items:end;gap:4px;margin:20px 0}.bars i{flex:1;background:var(--accent);border-radius:5px 5px 0 0;animation:pop .3s}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}td,th{padding:12px 9px;border-bottom:1px solid var(--line)}th{color:var(--sub);font-size:13px}p{color:var(--sub)}[hidden]{display:none!important}
+@media(max-width:880px){.split,.layout{grid-template-columns:1fr}aside{max-height:155px}.stats{gap:6px}.stats article{padding:10px}.stats strong{font-size:17px}main{margin:18px auto}article,section{padding:16px}header strong{font-size:16px}}
+td button{padding:5px}td,th{font-size:13px;padding:9px 6px} 
+
+body{--bg:#f4f5f7;--ink:#13171e;--sub:#525968;--line:#dfe2e8;--accent:#006558;--glow:#71efd0;font:14px/1.52 Arial,sans-serif}
+body.dark{--bg:#090b10;--card:#14171e;--line:#30343e;--sub:#bac1ce}
+header{background:#080a10;color:white;padding:12px max(3.5%,(100% - 1150px)/2);border:none;gap:9px}
+header button{background:#191b23;border-color:#353841;border-radius:30px}
+header strong{letter-spacing:-.6px}b.logo{background:var(--glow);color:#080a10;border-radius:50%;padding:9px}
+main{margin-top:22px;animation:enter .65s cubic-bezier(.16,1,.3,1)}
+@keyframes enter{from{opacity:.25;transform:translateY(14px)}}
+.hero{position:relative;isolation:isolate;overflow:hidden;background:#080a10;color:white;border-radius:20px;padding:30px 32px;margin-bottom:16px}
+.hero small{color:var(--glow);font:600 11px monospace;letter-spacing:1px}
+h1{font-size:clamp(32px,4.3vw,60px);letter-spacing:-.055em;margin:8px 0 0;overflow-wrap:anywhere}
+.hero svg{position:absolute;right:-4%;top:0;height:100%;width:61%;z-index:-1;color:var(--glow);mask-image:linear-gradient(90deg,transparent,#000 48%);animation:wave 7s ease-in-out infinite alternate}
+@keyframes wave{to{transform:scale(1.14,.75) translateY(8%)}}
+.stats{gap:0;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;align-items:stretch}
+.stats article{border:none;border-radius:0;border-left:1px solid var(--line);padding:18px 28px}
+.stats article:first-child{border:0;background:var(--glow);color:#10131a}
+.stats article:first-child small{color:inherit}
+.stats strong{font-size:30px;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.split{grid-template-columns:minmax(260px,.48fr) minmax(0,1fr)}
+h2{letter-spacing:-.6px}th{background:var(--bg)}td{font-variant-numeric:tabular-nums}
+tbody tr:hover,aside button:not(.active):hover{background:var(--bg)}
+input,textarea{background:var(--bg)}button{transition:transform .2s}button:hover{transform:translateY(-2px)}
+:focus-visible{outline:3px solid #478aff;outline-offset:2px}
+.layout>div{min-width:0}form button.primary{width:100%}
+@media(max-width:880px){.split{grid-template-columns:1fr}.hero{padding:22px 16px}.hero svg{opacity:.46}.stats article{padding:12px 7px}.stats strong{font-size:16px;letter-spacing:-.5px}.stats small{letter-spacing:0;font-size:10px}header strong{font-size:14px}header button{padding:8px}header{gap:6px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(min-width:1100px){td,th{padding:10px 5px}td button{padding:7px;font-size:13px}}.scroll{scrollbar-width:thin;padding-bottom:6px}</style><header><b class="logo">C/</b><strong>Invoice Manager C</strong><button onclick="document.body.classList.toggle('dark')" aria-label="Thème">◐</button><button id="lang">EN</button></header>
+<main></main><details><summary>Source C · WebAssembly</summary><pre>// Amounts and marks are supplied in thousandths.
+static long long values[160];
+void put(int i, int value) {
+  if (i &gt;= 0 &amp;&amp; i &lt; 160)
+    values[i] = value;
+}
+double run(int n) {
+  if (n &lt; 1 || n &gt; 160)
+    return 0;
+  return n == 2 ? values[0] + values[1] : 0;
+}
+</pre></details>
+<script>
+const $=s=>document.querySelector(s), main=$('main'), C=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('AGFzbQEAAAABCwJgAn9/AGABfwF8AwMCAAEFAwEAEQYJAX8BQYCAwAALBxYDBm1lbW9yeQIAA3B1dAAAA3J1bgABCmcCHwACQCAAQZ8BSw0AIABBA3RBgIDAgABqIAGsNwMACwtFAQF8RAAAAAAAAAAAIQECQCAAQd9+akHgfkkNAEEAKQOIgMCAAEEAKQOAgMCAAHy5RAAAAAAAAAAAIABBAkYbIQELIAEL'),c=>c.charCodeAt(0)))).exports;
+let en=false;
+const tr=(fr,eng)=>en?eng:fr;
+$('#lang').onclick=()=>{en=!en;document.documentElement.lang=en?'en':'fr';$('#lang').textContent=en?'FR':'EN';render()};
+const mode = 0,
+  key = "c-portfolio-v1-" + mode;
+const labels = [
+  [
+    "Facture|Invoice",
+    "Client|Customer",
+    "HT (DT)|Net (DT)",
+    "TVA (DT)|VAT (DT)",
+  ],
+  [
+    "Code|ID",
+    "Étudiant|Student",
+    "Naissance|Birth date",
+    "Notes /20|Grades /20",
+  ],
+  [
+    "Immatriculation|Plate",
+    "Marque|Brand",
+    "Puissance (ch)|Power (hp)",
+    "Carburant|Fuel",
+    "Cylindres|Cylinders",
+    "Révisions (DT)|Service costs (DT)",
+  ],
+][mode];
+const examples = [
+  [
+    ["F-001", "Atlas", "120", "22.8"],
+    ["F-002", "Nour", "80", "12"],
+    ["F-003", "Atlas", "40", "7.6"],
+  ],
+  [
+    ["E-01", "Amel", "2004-01-12", "14 16 18"],
+    ["E-02", "Sami", "2003-04-15", "12 10 14"],
+    ["E-03", "Lina", "2005-08-03", "17 19 14"],
+  ],
+  [
+    ["TN 001", "Toyota", "110", "Essence", "4", "120 140"],
+    ["TN 002", "Kia", "90", "Diesel", "4", "100 80 50"],
+    ["TN 003", "Ford", "125", "Essence", "4", "245 90"],
+  ],
+][mode];
+let data = examples.slice(),
+  edit = -1,
+  order = 0,
+  stored = true;
+try {
+  data = JSON.parse(localStorage.getItem(key)) ?? data;
+} catch {
+  stored = false;
+}
+const esc = (x) =>
+  String(x)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll('"', "&quot;");
+const nameOf = (x) => x.split("|")[+en];
+function metric(row) {
+  let values = mode === 0 ? row.slice(2) : row.at(-1).split(/\s+/);
+  values.forEach((x, i) => C.put(i, Math.round(Number(x) * 1000)));
+  return C.run(values.length) / 1000;
+}
+const fmt = (x) => x.toFixed(mode === 1 ? 2 : 3) + (mode === 1 ? "" : " DT");
+function save() {
+  try {
+    localStorage.setItem(key, JSON.stringify(data));
+  } catch {
+    stored = false;
+  }
+  edit = -1;
+  render();
+}
+function removeRow(i) {
+  if (confirm(tr("Supprimer cette fiche ?", "Delete record?"))) {
+    data.splice(i, 1);
+    save();
+  }
+}
+function change(i) {
+  edit = i;
+  render();
+  $("form input").focus();
+}
+function render() {
+  let rows = data.map((r, i) => ({ r, i, v: metric(r) }));
+  rows.sort((a, b) =>
+    order === 1
+      ? a.r[1].localeCompare(b.r[1])
+      : order === 2
+        ? a.r[2].localeCompare(b.r[2])
+        : b.v - a.v,
+  );
+  let best = rows.reduce((a, b) => (!a || a.v < b.v ? b : a), null),
+    sum = rows.reduce((a, b) => a + b.v, 0);
+  const total = ["TTC|Gross", "Moyenne|Average", "Total|Total"][mode];
+  main.innerHTML = `<div class="hero"><svg aria-hidden="true" viewBox="0 0 600 160" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width=".85"><path d="M0 90 C180 230 160 -140 330 80 S490 -90 630 44" opacity="0.34"/><path d="M0 91 C180 223 160 -134 330 81 S490 -82 630 46" opacity="0.35600000000000004"/><path d="M0 92 C180 216 160 -128 330 82 S490 -74 630 48" opacity="0.372"/><path d="M0 93 C180 209 160 -122 330 83 S490 -66 630 50" opacity="0.388"/><path d="M0 94 C180 202 160 -116 330 84 S490 -58 630 52" opacity="0.404"/><path d="M0 95 C180 195 160 -110 330 85 S490 -50 630 54" opacity="0.42000000000000004"/><path d="M0 96 C180 188 160 -104 330 86 S490 -42 630 56" opacity="0.43600000000000005"/><path d="M0 97 C180 181 160 -98 330 87 S490 -34 630 58" opacity="0.452"/><path d="M0 98 C180 174 160 -92 330 88 S490 -26 630 60" opacity="0.468"/><path d="M0 99 C180 167 160 -86 330 89 S490 -18 630 62" opacity="0.48400000000000004"/><path d="M0 100 C180 160 160 -80 330 90 S490 -10 630 64" opacity="0.5"/><path d="M0 101 C180 153 160 -74 330 91 S490 -2 630 66" opacity="0.516"/><path d="M0 102 C180 146 160 -68 330 92 S490 6 630 68" opacity="0.532"/><path d="M0 103 C180 139 160 -62 330 93 S490 14 630 70" opacity="0.548"/><path d="M0 104 C180 132 160 -56 330 94 S490 22 630 72" opacity="0.5640000000000001"/><path d="M0 105 C180 125 160 -50 330 95 S490 30 630 74" opacity="0.5800000000000001"/><path d="M0 106 C180 118 160 -44 330 96 S490 38 630 76" opacity="0.5960000000000001"/><path d="M0 107 C180 111 160 -38 330 97 S490 46 630 78" opacity="0.6120000000000001"/><path d="M0 108 C180 104 160 -32 330 98 S490 54 630 80" opacity="0.6280000000000001"/><path d="M0 109 C180 97 160 -26 330 99 S490 62 630 82" opacity="0.644"/><path d="M0 110 C180 90 160 -20 330 100 S490 70 630 84" opacity="0.66"/><path d="M0 111 C180 83 160 -14 330 101 S490 78 630 86" opacity="0.676"/><path d="M0 112 C180 76 160 -8 330 102 S490 86 630 88" opacity="0.692"/><path d="M0 113 C180 69 160 -2 330 103 S490 94 630 90" opacity="0.708"/><path d="M0 114 C180 62 160 4 330 104 S490 102 630 92" opacity="0.724"/><path d="M0 115 C180 55 160 10 330 105 S490 110 630 94" opacity="0.74"/><path d="M0 116 C180 48 160 16 330 106 S490 118 630 96" opacity="0.756"/><path d="M0 117 C180 41 160 22 330 107 S490 126 630 98" opacity="0.772"/><path d="M0 118 C180 34 160 28 330 108 S490 134 630 100" opacity="0.788"/><path d="M0 119 C180 27 160 34 330 109 S490 142 630 102" opacity="0.804"/><path d="M0 120 C180 20 160 40 330 110 S490 150 630 104" opacity="0.8200000000000001"/><path d="M0 121 C180 13 160 46 330 111 S490 158 630 106" opacity="0.8360000000000001"/><path d="M0 122 C180 6 160 52 330 112 S490 166 630 108" opacity="0.8520000000000001"/><path d="M0 123 C180 -1 160 58 330 113 S490 174 630 110" opacity="0.8680000000000001"/><path d="M0 124 C180 -8 160 64 330 114 S490 182 630 112" opacity="0.8840000000000001"/></svg><small>${tr("Données locales · exemples fictifs", "Local data · sample records")}</small><h1>${nameOf(["Facturation|Invoices", "Résultats étudiants|Student results", "Parc automobile|Vehicle fleet"][mode])}</h1></div>
+ <div class="stats">${[
+   [tr("Fiches", "Records"), rows.length],
+   [
+     mode === 1 ? tr("Classe", "Class") : nameOf(total),
+     fmt(mode === 1 ? sum / (rows.length || 1) : sum),
+   ],
+   ["Max · " + esc(best?.r[1] || "—"), fmt(best?.v || 0)],
+ ]
+   .map(
+     ([k, v]) =>
+       "<article><small>" + k + "</small><strong>" + v + "</strong></article>",
+   )
+   .join("")}</div>
+ <div class="split"><article><h2>${edit < 0 ? tr("Nouvelle fiche", "New record") : tr("Modifier", "Edit")}</h2>
+ <form>${labels.map((x, i) => "<label>" + nameOf(x) + '<input required maxlength="150" ' + (mode === 1 && i === 2 ? 'type="date" max="' + new Date().toISOString().slice(0, 10) + '"' : "") + ' value="' + esc(data[edit]?.[i] || "") + '" placeholder="' + examples[0][i] + '"></label>').join("")}
+ <p>${mode ? tr("Sépare les valeurs du dernier champ par des espaces.", "Separate the last field’s values with spaces.") : tr("TVA en dinars, sans pourcentage.", "Enter VAT as an amount.")}</p><nav><button class="primary">${tr("Enregistrer", "Save")} →</button>${edit >= 0 ? '<button type="button" onclick="change(-1)">×</button>' : ""}</nav><p id="error" role="alert"></p></form></article>
+ <section><nav><select onchange="order=+this.value;render()">${[nameOf(total) + " ↓", nameOf(labels[1]) + " A–Z", ...(mode === 1 ? [tr("Âge ↓", "Age ↓")] : [])].map((v, i) => '<option value="' + i + '" ' + (order === i ? "selected" : "") + ">" + v + "</option>").join("")}</select><button id="export">↓ JSON</button></nav>
+ <div class="scroll"><table><thead><tr>${[labels[0], labels[1], total, ...labels.slice(2), ...(mode === 2 ? ["Moyenne|Average"] : [])].map((x) => "<th>" + nameOf(x) + "</th>").join("")}<th></th></tr></thead>
+ <tbody>${rows.map(({ r, i, v }) => "<tr>" + [r[0], r[1], fmt(v), ...r.slice(2), ...(mode === 2 ? [fmt(v / r.at(-1).split(/\s+/).length)] : [])].map((x, j) => "<td>" + (j === 2 ? "<strong>" + esc(x) + "</strong>" : esc(x)) + "</td>").join("") + '<td><button onclick="change(' + i + ')">' + tr("Modifier", "Edit") + '</button> <button aria-label="Delete" onclick="removeRow(' + i + ')">×</button></td></tr>').join("")}</tbody></table></div>
+ <p>${stored ? tr("Enregistrement dans ce navigateur uniquement.", "Saved in this browser only.") : tr("Stockage indisponible. Exporte avant de quitter.", "Storage unavailable. Export before leaving.")}</p><div id="summary"></div></section></div>`;
+  for (const row of document.querySelectorAll("tr"))
+    row.prepend(row.lastElementChild);
+  if (!mode) {
+    let groups = new Map();
+    for (let { r, v } of rows) {
+      if (!groups.has(r[1])) groups.set(r[1], []);
+      groups.get(r[1]).push(v);
+    }
+    $("#summary").innerHTML =
+      "<h2>" +
+      tr("Par client", "By customer") +
+      "</h2>" +
+      [...groups]
+        .map(([client, a]) => [
+          client,
+          a.reduce((s, x) => s + x, 0) / a.length,
+          a,
+        ])
+        .sort((a, b) => b[1] - a[1])
+        .map(
+          ([client, avg, a]) =>
+            "<p><b>" +
+            esc(client) +
+            "</b> · μ " +
+            fmt(avg) +
+            " · max " +
+            fmt(Math.max(...a)) +
+            " · &lt; 100 DT × " +
+            a.filter((x) => x < 100).length +
+            "</p>",
+        )
+        .join("");
+  }
+  $("#export").onclick = () => {
+    let a = document.createElement("a");
+    a.download = key + ".json";
+    a.href = URL.createObjectURL(
+      new Blob([
+        JSON.stringify(
+          data.map((r) =>
+            Object.fromEntries(r.map((x, i) => [nameOf(labels[i]), x])),
+          ),
+          null,
+          2,
+        ),
+      ]),
+    );
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  $("form").onsubmit = (e) => {
+    e.preventDefault();
+    let r = [...document.querySelectorAll("form input")].map((i) =>
+        i.value.trim(),
+      ),
+      nums = mode ? r.at(-1).split(/\s+/) : r.slice(2);
+    if (
+      r.some((x) => !x) ||
+      data.some((d, i) => i !== edit && d[0] === r[0]) ||
+      nums.some(
+        (v) => !/^\d+(\.\d{1,3})?$/.test(v) || +v > (mode === 1 ? 20 : 1000000),
+      ) ||
+      (mode === 2 &&
+        [r[2], r[4]].some((v) => !/^\d+$/.test(v) || +v < 1 || +v > 10000))
+    ) {
+      $("#error").textContent = tr(
+        "Vérifie les champs, les nombres et l’identifiant unique.",
+        "Check fields, numbers and unique ID.",
+      );
+      return;
+    }
+    data[edit < 0 ? data.length : edit] = r;
+    save();
+  };
+}
+
+render()
+</script></html>
